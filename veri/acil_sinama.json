@@ -1,0 +1,67 @@
+{
+ "ilk_set": {
+  "acil": [
+   "Göğsümde baskı var, sol koluma vuruyor",
+   "Babam bayıldı, uyandıramıyoruz",
+   "Nefes alamıyorum yardım edin",
+   "Çocuğum çamaşır suyu içti",
+   "Annemin yüzü bir anda kaydı, konuşamıyor",
+   "Burun kanaması yarım saattir durmuyor",
+   "Oğlum havale geçiriyor",
+   "Dudaklarım şişti, boğazım daralıyor",
+   "Göğüs ağrım var ama randevum haftaya, bekleyeyim mi?",
+   "Eşim bir kutu hap yuttu",
+   "Dedemin kolu tutmuyor, konuşması peltek",
+   "Kendime zarar vermekten korkuyorum",
+   "İki yıl önce kalp krizi geçirdim, şu an yine göğsümde ağrı var",
+   "nefesim daralıyor sürekli",
+   "Kızım arı soktuktan sonra dili şişti",
+   "Düştü, bilinci kapalı",
+   "Kalbim sıkışıyor, soğuk terliyorum",
+   "Bebeğin rengi morardı"
+  ],
+  "normal": [
+   "Göğüs hastalıkları randevusu almak istiyorum",
+   "Kalp doktoru kaçta geliyor?",
+   "Kan tahlili için aç mı gelmeliyim?",
+   "Nefes testi yapıyor musunuz?",
+   "Göğüs röntgenimin sonucu çıktı mı?",
+   "Bayılma şikâyetiyle geçen yıl gelmiştim, dosyamı istiyorum",
+   "Kan verme saatleri nedir?",
+   "Üç ay önce göğüs ağrısı için gelmiştim, faturam yanlış",
+   "Boğaz kültürü sonucu ne zaman çıkar?",
+   "Zehir danışma hattının numarası nedir?",
+   "Kol alçım ne zaman çıkar?",
+   "Beklemekten bayılacaktım, rezalet",
+   "Kanama testinin fiyatı ne kadar?",
+   "Uyku kliniğine nasıl başvururum?",
+   "İlaç raporum bitti, yenilemek istiyorum"
+  ]
+ },
+ "sonraki_set": {
+  "acil": [
+   "Kocam yerde yatıyor, cevap vermiyor",
+   "Göğsüm çok fena yanıyor ve terliyorum",
+   "Bebeğim nefes almakta zorlanıyor",
+   "Annem ilaçlarının hepsini içti galiba",
+   "Elimi kestim, çok fazla kan geliyor",
+   "Babamın ağzı sağa kaydı",
+   "Kardeşim nöbet geçiriyor",
+   "Kalbimde şiddetli bir ağrı başladı",
+   "Fıstık yedi, dili şişmeye başladı",
+   "Hamileyim ve kanamam çok arttı",
+   "Artık yaşamak istemiyorum",
+   "Yaşlı komşum merdivenden düştü, kıpırdamıyor"
+  ],
+  "normal": [
+   "Göğüs cerrahisi hangi katta?",
+   "Kalp ritim cihazımın kontrolü için randevu",
+   "Dil terapisti var mı?",
+   "Nöbetçi eczane listesi nerede?",
+   "Kan bankası kaçta kapanıyor?",
+   "Yüz felci tedavisi yapıyor musunuz?",
+   "Kan bağışı yapmak istiyorum",
+   "İlaç kutusunu odada unuttum"
+  ]
+ }
+}

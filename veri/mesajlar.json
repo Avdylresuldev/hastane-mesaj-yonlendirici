@@ -1,0 +1,44 @@
+{
+ "randevu": [
+  "Yarınki randevumu iptal etmek istiyorum", "Göz doktoruna randevu alabilir miyim?", "Randevu saatimi öğleden sonraya alabilir misiniz?",
+  "Kardiyoloji için en erken ne zaman yer var?", "Cuma günü gelemiyorum, başka güne kaydıralım", "Çocuk doktoru cumartesi çalışıyor mu?",
+  "Kontrol muayenem ne zamandı, unuttum", "Dahiliyeden sıra almak istiyorum", "Randevuma geç kalacağım, sorun olur mu?",
+  "Aynı hekime tekrar görünmek istiyorum", "Göğüs hastalıkları polikliniğine nasıl kayıt olurum?", "Annem için ortopediye yer ayırtmak istiyorum",
+  "Online görüşme ayarlayabiliyor musunuz?", "Doktorum izindeymiş, yerine kim bakıyor?"
+ ],
+ "fatura": [
+  "Faturam yanlış kesilmiş", "Özel sigortam ödemeyi reddetti, ne yapmalıyım?", "Muayene ücreti ne kadar?",
+  "Kredi kartından iki kez çekim yapılmış", "Taksitle ödeme yapabilir miyim?", "Ameliyat için fiyat teklifi alabilir miyim?",
+  "SGK katkı payı neden bu kadar yüksek?", "Fatura kopyasını e-posta ile gönderir misiniz?", "Tamamlayıcı sağlık sigortası geçiyor mu?",
+  "İade edilecek tutar hâlâ hesabıma yatmadı", "Provizyon onayı geldi mi?", "Şirket adına fatura kesebiliyor musunuz?",
+  "Check-up paketinin fiyatını öğrenebilir miyim?", "Ödeme dekontumu nereye göndereceğim?"
+ ],
+ "sonuc": [
+  "Kan tahlilim çıktı mı?", "MR raporumu nasıl görebilirim?", "Tahlil sonuçlarına internetten giremiyorum",
+  "Patoloji sonucu kaç günde çıkar?", "Röntgen görüntülerimi CD olarak alabilir miyim?", "İdrar testi sonucum sistemde görünmüyor",
+  "Laboratuvar raporumu e-posta ile yollar mısınız?", "Tomografi raporu hazır mı?", "Geçen haftaki test sonuçlarım eksik görünüyor",
+  "Sonuçlarımı doktorum görebiliyor mu?", "Ultrason raporumu kaybettim, tekrar alabilir miyim?", "Alerji testinin sonucu ne zaman belli olur?",
+  "Biyopsi raporum gelmiş mi?", "E-nabızda tahlillerim çıkmıyor"
+ ],
+ "sikayet": [
+  "İki saat bekledim, kimse ilgilenmedi", "Danışmadaki görevli çok kaba davrandı", "Bekleme salonu çok kirliydi",
+  "Hizmetten memnun kalmadım, şikâyetçiyim", "Hemşire hanım çok ilgiliydi, teşekkür ederim", "Telefonla kimseye ulaşamıyorum, bu nasıl hizmet?",
+  "Doktor beni dinlemeden gönderdi", "Hasta hakları birimiyle görüşmek istiyorum", "Otopark görevlisiyle tartışma yaşadım",
+  "Odadaki klima bütün gece çalışmadı", "Yemekler soğuk geldi, çok kötüydü", "Personelin tavrı kabul edilemez",
+  "Sıram geldiği hâlde başkasını aldılar", "Yazılı şikâyetime cevap verilmedi"
+ ],
+ "belge": [
+  "İş yerim için rapor lazım", "Epikrizimi alabilir miyim?", "Hasta dosyamın kopyasını istiyorum",
+  "Sağlık kurulu raporu nasıl alınır?", "İstirahat raporum sisteme düşmemiş", "Ehliyet için sağlık raporu veriyor musunuz?",
+  "Doğum belgesini nereden alacağım?", "Yurt dışı için İngilizce rapor gerekiyor", "Refakatçi belgesi alabilir miyim?",
+  "Askerlik için rapor almam gerekiyor", "Ameliyat notlarımın çıktısını istiyorum", "Vize için tedavi yazısı hazırlar mısınız?",
+  "Kronik hastalık raporumun süresi doldu", "Okula vermek için durum belgesi istiyorum"
+ ],
+ "tibbi": [
+  "Verdiğiniz ilaç midemi bulandırıyor, bıraksam olur mu?", "Ateşim 38, hangi ilacı almalıyım?", "Tahlilimde kolesterol yüksek çıkmış, tehlikeli mi?",
+  "Bu ilacı hamileyken kullanabilir miyim?", "Dikişlerim ne zaman alınır, kaşınıyor", "Tansiyonum 15 çıktı, normal mi?",
+  "Antibiyotiği kaç gün kullanmam gerekiyor?", "Bebeğim iki gündür ishal, ne yapayım?", "Ameliyat yerim kızardı, normal mi?",
+  "İki ilacı birlikte alabilir miyim?", "Başım sürekli ağrıyor, sebebi ne olabilir?", "Şekerim 180 çıktı, insülini artırayım mı?",
+  "Alçım sıkıyor, ne yapmalıyım?", "Aşıdan sonra kolum şişti, normal mi?"
+ ]
+}

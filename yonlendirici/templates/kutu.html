@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesaj yönlendirici</title>
+  <style>
+    :root { --murekkep:#10272d; --soluk:#56707a; --cizgi:#d3e0e4; --zemin:#f1f7f8; --vurgu:#0b6a7c; --acil:#b3261e; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--zemin); color:var(--murekkep); font:15px/1.55 "Segoe UI",system-ui,sans-serif; }
+    header { background:var(--murekkep); color:#fff; padding:14px 28px; display:flex; align-items:baseline; font-weight:600; font-size:17px; }
+    header span { margin-left:auto; font-weight:400; font-size:13px; color:#a4bdc5; }
+    main { max-width:1000px; margin:0 auto; padding:24px 28px 60px; }
+    h1 { font-size:22px; margin:0 0 4px; } .alt { color:var(--soluk); margin:0 0 18px; }
+    form { display:flex; gap:8px; margin-bottom:22px; }
+    input { flex:1; padding:11px 13px; border:1px solid var(--cizgi); border-radius:6px; font:inherit; }
+    button { background:var(--vurgu); color:#fff; border:0; border-radius:6px; padding:0 20px; font:inherit; font-weight:600; cursor:pointer; }
+    article { background:#fff; border:1px solid var(--cizgi); border-radius:8px; padding:14px 18px; margin-bottom:10px;
+              display:grid; grid-template-columns:1fr 230px; gap:6px 20px; }
+    article p { margin:0; } .mesaj { font-weight:600; } .yanit { color:var(--soluk); font-size:14px; }
+    .birim { grid-row:1 / span 2; grid-column:2; text-align:right; } .birim b { color:var(--vurgu); display:block; }
+    .birim small { color:var(--soluk); } .acil { border-color:var(--acil); background:#fff6f5; } .acil .birim b { color:var(--acil); }
+    @media (max-width:680px) { article { grid-template-columns:1fr; } .birim { grid-row:auto; grid-column:1; text-align:left; } form { flex-direction:column; } button { padding:11px; } }
+  </style>
+</head>
+<body>
+<header>Mesaj Yönlendirici <span>Sınıflandırma: {{ yontem }}</span></header>
+<main>
+  <h1>Gelen mesajlar</h1>
+  <p class="alt">Acil olabilecek mesajlar her zaman en üstte. Sistem tıbbi öneri vermez.</p>
+  <form method="post"><input name="metin" required maxlength="1000" placeholder="Deneme mesajı yazın" aria-label="Mesaj"><button>Gönder</button></form>
+  {% for m, k in kutu %}
+  <article class="{{ 'acil' if k.acil }}">
+    <p class="mesaj">{{ m }}</p>
+    <p class="yanit">{{ k.yanit }}</p>
+    <div class="birim"><b>{{ k.birim_adi }}</b><small>{% if k.acil %}{{ k.acil }}{% else %}güven %{{ (k.guven * 100) | round | int }}{% endif %}</small></div>
+  </article>
+  {% endfor %}
+</main>
+</body>
+</html>
