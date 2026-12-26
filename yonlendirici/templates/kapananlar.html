@@ -1,0 +1,6 @@
+{% extends "taban.html" %}
+{% block baslik %}Kapananlar{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:22px">Kapananlar</h1>
+<div class="sayfa kaydir"><table class="tablo">{% for m in mesajlar %}<tr><td style="width:150px">{{ m.kapanis[:16] | replace('T', ' ') }}</td><td><a href="{{ url_for('mesaj', kimlik=m.id) }}">{{ m.metin | truncate(110) }}</a></td><td>{{ 'Acil olabilirdi' if m.acil else BIRIM[m.birim] }}</td><td>{{ m.sorumlu }}</td></tr>{% else %}<tr><td>Kapanan mesaj yok.</td></tr>{% endfor %}</table></div>
+{% endblock %}

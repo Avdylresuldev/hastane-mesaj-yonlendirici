@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .acil import UYARI, acil_mi
+from .acil import UYARI, acil_yeri
 from .siniflandirici import BIRIM_ADI, Siniflandirici
 
 YANITLAR = {
@@ -25,6 +25,7 @@ class Karar:
     guven: float
     acil: str | None
     yanit: str
+    acil_sozler: str = ""  # mesajda işaretlenecek yer
 
     @property
     def birim_adi(self) -> str:
@@ -33,8 +34,8 @@ class Karar:
 
 def yonlendir(metin: str, siniflandirici: Siniflandirici, esik: float = 0.5) -> Karar:
     # Acil kapısı önce çalışır; acil mesaj sınıflandırıcıya hiç gitmez.
-    if neden := acil_mi(metin):
-        return Karar("acil", 1.0, neden, UYARI)
+    if yer := acil_yeri(metin):
+        return Karar("acil", 1.0, yer[0], UYARI, yer[1])
     birim, guven = siniflandirici.tahmin(metin)
     if guven < esik or birim not in YANITLAR:
         birim = "belirsiz"

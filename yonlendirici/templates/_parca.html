@@ -1,0 +1,23 @@
+{% macro is(i, acik=false) %}
+{% set m = i.m %}
+<details class="is {{ 'acil' if m.acil else m.birim }}"{% if acik %} open{% endif %}>
+  <summary><span class="konu">{{ m.metin }}</span><span class="baslik">{{ i.baslik }}</span><span class="sure{{ ' gec' if m.durum == 'yeni' and m.dakika >= BEKLEME }}">{{ sure(m.dakika) }}</span></summary>
+  {{ govde(i) }}
+</details>
+{% endmacro %}
+
+{% macro govde(i) %}
+{% set m = i.m %}
+<div class="ic">
+  <div><p class="soz">{% for metin, isaret in isaretli(m) %}{% if isaret %}<mark>{{ metin }}</mark>{% else %}{{ metin }}{% endif %}{% endfor %}</p>
+    <p class="kimden">{% if m.ad %}<b>{{ m.ad }}</b>{% else %}Adını yazmamış{% endif %}{% if m.iletisim %}, {% if '@' in m.iletisim %}<a href="mailto:{{ m.iletisim }}">{{ m.iletisim }}</a>{% else %}<a href="tel:{{ m.iletisim | replace(' ', '') }}">{{ m.iletisim }}</a>{% endif %}{% endif %}<br>
+      {% if m.durum == 'yeni' %}{{ sure(m.dakika) }} önce geldi{% if m.dakika >= BEKLEME %}, henüz kimse ilgilenmedi{% endif %}{% else %}{{ m.sorumlu }} ilgileniyor{% endif %}{% if not m.acil and not m.dogrulandi and m.birim != 'belirsiz' %}, program %{{ (m.guven * 100) | round | int }} emin{% endif %}</p></div>
+  <div><h3>Ne yapmalı?</h3><ol class="adimlar">{% for a in i.adimlar %}<li>{{ a }}</li>{% endfor %}</ol>
+    <div class="dugmeler">
+      {% if m.durum == 'yeni' %}<form method="post" action="{{ url_for('mesaj_islem', kimlik=m.id, islem='ilgileniliyor') }}"><button>Ele aldım</button></form>{% endif %}
+      {% if m.durum != 'kapandi' and (m.durum != 'yeni' or not m.acil) and m.birim != 'belirsiz' %}<form method="post" action="{{ url_for('mesaj_islem', kimlik=m.id, islem='kapandi') }}"><button class="{{ 'acik' if m.durum == 'yeni' }}">Bitti, kapat</button></form>{% endif %}
+      {% if m.durum == 'kapandi' %}<form method="post" action="{{ url_for('mesaj_islem', kimlik=m.id, islem='yeni') }}"><button class="acik">Yeniden aç</button></form>{% endif %}</div>
+    {% if m.durum != 'kapandi' %}<form class="birim-sec" method="post" action="{{ url_for('mesaj_islem', kimlik=m.id, islem='birim') }}"><select name="birim" required aria-label="Birim"><option value="">Birim seç</option>{% for k, ad in BIRIM.items() if k != 'belirsiz' %}<option value="{{ k }}"{% if k == m.birim and not m.acil %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select><button class="acik">{{ 'Doğru birim' if m.birim != 'belirsiz' and not m.acil else 'Gönder' }}</button></form>{% endif %}</div>
+  {% if i.cevap %}<details class="mesaj"><summary>Hazır cevap</summary><pre>{{ i.cevap }}</pre><div class="dugmeler"><button type="button" data-kopyala>Cevabı kopyala</button>{% if '@' in m.iletisim %}<a class="dugme acik" href="{{ i.mailto }}">E-postada aç</a>{% endif %}</div></details>{% endif %}
+</div>
+{% endmacro %}

@@ -1,0 +1,8 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block baslik %}Mesaj {{ i.m.id }}{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:22px;max-width:none">{{ i.baslik }}</h1>
+<div class="is {{ 'acil' if i.m.acil else i.m.birim }}" style="padding-top:26px">{{ p.govde(i) }}</div>
+<div class="sayfa" style="margin-top:20px"><h2>Geçmiş</h2><ul class="kucuk" style="margin-top:10px">{% for x in gecmis %}<li>{{ x.zaman | replace('T', ' ') }}, {{ x.kim }}: {{ x.olay }}</li>{% endfor %}</ul></div>
+{% endblock %}

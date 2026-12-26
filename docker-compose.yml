@@ -1,0 +1,14 @@
+services:
+  program:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5004:5004"  # kurumdaki herkes için başına nginx ya da Caddy koyun
+    environment:
+      KURULUM_KODU: ${KURULUM_KODU:-}
+      HTTPS: ${HTTPS:-}
+      VEKIL_ARKASINDA: ${VEKIL_ARKASINDA:-}
+    volumes:
+      - kayitlar:/kayitlar
+volumes:
+  kayitlar:

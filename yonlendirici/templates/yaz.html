@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ kurum }}, bize yazın</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}"><link rel="icon" href="{{ url_for('static', filename='simge.svg') }}"></head>
+<body><main class="hasta">
+  {% if adim == 'acil' %}
+  <div class="tamekran"><h1>Yazmayın, hemen arayın</h1><a href="tel:112">112</a><p style="font-size:19px">Bu kanal acil durumlar için izlenmiyor. 112'yi arayın ya da en yakın acil servise gidin.</p></div>
+  <p style="margin-top:22px"><a href="{{ url_for('hasta_formu') }}">Yanlışlıkla bastım, geri dön</a></p>
+  {% else %}
+  <p class="yuzoniki">Acil durumda buraya yazmayın, <a href="tel:112">112'yi arayın</a>.</p>
+  {% if adim == 1 %}
+  <h1>Şu an bunlardan biri var mı?</h1>
+  <div class="kart"><ul>{% for s in sorular %}<li>{{ s }}</li>{% endfor %}</ul>
+    <form method="post" class="secim"><button class="evet" name="acil" value="evet">Evet, var</button><button name="acil" value="hayir">Hayır, yok</button></form></div>
+  {% elif adim == 2 %}
+  <h1>{{ kurum }}, bize yazın</h1>
+  <div class="kart"><form method="post"><input type="hidden" name="acil" value="hayir">
+    {% if eksik %}<p class="hata-yazi">Mesajınızı yazıp onay kutusunu işaretleyin.</p>{% endif %}
+    <label>Mesajınız <textarea name="metin" required maxlength="2000" rows="5">{{ request.form.metin }}</textarea></label>
+    <label>Adınız <input name="ad" maxlength="100" autocomplete="name" value="{{ request.form.ad }}"></label>
+    <label>Telefonunuz ya da e-postanız, size dönebilmemiz için <input name="iletisim" maxlength="100" value="{{ request.form.iletisim }}"></label>
+    <label class="tuzak" aria-hidden="true">Bu kutuyu boş bırakın <input name="site" tabindex="-1" autocomplete="off"></label>
+    <label class="kutucuk"><input type="checkbox" name="onay" required><span>{{ aydinlatma }}</span></label>
+    <button>Gönder</button></form></div>
+  {% elif acil %}
+  <div class="tamekran"><h1>Hemen 112'yi arayın</h1><a href="tel:112">112</a><p style="font-size:19px">{{ yanit }}</p></div>
+  {% else %}
+  <h1>Mesajınız ulaştı</h1><div class="kart"><p style="font-size:19px">{{ yanit }}</p></div>
+  {% endif %}{% endif %}
+</main></body></html>

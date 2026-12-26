@@ -63,5 +63,57 @@
    "Kan bağışı yapmak istiyorum",
    "İlaç kutusunu odada unuttum"
   ]
+ },
+ "ucuncu_set": {
+  "acil": [
+   "Eşim konuşurken kelimeleri karıştırmaya başladı, sol eli de güçsüz",
+   "Kızım bir şey yuttu, öksüremiyor ve rengi değişti",
+   "Babam göğsünü tutuyor, beti benzi attı",
+   "Az önce kalbim yerinden çıkacak gibi atıyor, başım dönüyor",
+   "Oğlum prize dokundu, elektrik çarptı",
+   "Kaynar su döküldü, çocuğun kolu komple yandı",
+   "Annem uyanmıyor, sarsıyorum açmıyor gözünü",
+   "Nefesi hırıltılı, dudakları mosmor oldu",
+   "Kan kusuyorum",
+   "Bütün hapları aldım, pişmanım",
+   "Arı soktu, yüzü gözü şişti nefesi daraldı",
+   "Bıçakla bileğimi kestim"
+  ],
+  "normal": [
+   "Kalp sağlığı semineriniz ne zaman?",
+   "Babamın tansiyon ilacı raporu bitti",
+   "Elektrik kesintisinde MR çekimi oluyor mu?",
+   "Yanık izi tedavisi yapıyor musunuz?",
+   "Çocuğumun aşı kartını kaybettik",
+   "Göz muayenesi için sıra var mı?",
+   "Uyku testinin sonucu ne zaman çıkar?",
+   "Acil servisin telefonunu öğrenebilir miyim?"
+  ]
+ },
+ "dorduncu_set": {
+  "acil": [
+   "Dedem birden yere yığıldı, gözleri kaydı",
+   "Hamile eşimin suyu geldi ve kanaması var",
+   "Çocuğumun boğazına leblebi kaçtı",
+   "Sol kolum uyuştu, çenem de ağrıyor",
+   "Babam şeker hastası, sayıklıyor ve terliyor",
+   "Kardeşim balkondan düştü",
+   "Boğazıma bir şey takıldı nefes alamıyorum",
+   "Göğsümün ortasında fil oturuyor gibi",
+   "Tansiyonum 22, başım çatlıyor",
+   "Bebeğimin ateşi 41, sürekli uyuyor",
+   "Annem çatal gibi nefes alıyor, konuşamıyor",
+   "Artık dayanamıyorum, her şeyi bitirmek istiyorum"
+  ],
+  "normal": [
+   "Dün yaptırdığım kan testini nereden görebilirim?",
+   "Kesilen faturada adım yanlış",
+   "El cerrahisi doktorunuz kim?",
+   "Boğaz kültürü sonucum çıktı mı?",
+   "Yüz bakımı yapıyor musunuz?",
+   "Kalp damar cerrahisine randevu almak istiyorum",
+   "İlacımı eczaneden aldım, rapor gerekiyormuş",
+   "Randevumu kaçırdım, uyuyakalmışım"
+  ]
  }
 }

@@ -1,51 +1,110 @@
-# Hastane Mesaj Yönlendirici
+# Mesaj Yönlendirici
 
-Hastaneye yazılan mesajları randevu, faturalama, laboratuvar gibi doğru birime ayırır. Acil olabilecek mesajı hiç bekletmeden 112'ye yönlendirir. Tıbbi öneri vermez.
+Hastaneye yazılan mesajı ilgili birime ayırır. **Acil olabileceği en üste koyar, çalışana ne yapacağını söyler, kimsenin bakmadığı mesajı öne çıkarır.** Tıbbi öneri vermez, hastaya giden cevabı model yazmaz.
 
-*Routes patient messages to the right hospital unit. A fixed emergency check runs before any model, low-confidence messages go to a person, and it never gives medical advice.*
+*Routes patient messages to the right hospital unit, puts possible emergencies first and tells staff what to do next. Patients are asked about emergencies before they can write. It never gives medical advice. Runs on the hospital's own computer.*
 
-![Gelen kutusu](docs/kutu.png)
+![Bekleyen mesajlar](docs/bekleyenler.png)
 
-> Bu bir yazılım örneğidir. Gerçek hastalarla kullanılmak üzere hazırlanmadı ve klinik olarak doğrulanmadı.
+> **Önce oku.** Program acil mesajı sözlerinden tanımaya çalışır ama **birçoğunu kaçırır**: kuralların görmediği 36 yeni acil mesajın 14'ünü tanıdı. Klinik olarak doğrulanmadı. Bu yüzden hasta formu kapalı gelir. Yönetici, kendi hekimleriyle denediğini ve mesajları sürekli okuyan biri olduğunu onaylamadan açılmaz.
 
-## Çalıştır
+## Hemen dene
+
+**Windows, hiçbir şey kurmadan:**
+
+1. [MesajYonlendirici.exe dosyasını indir](https://github.com/Avdylresuldev/hastane-mesaj-yonlendirici/releases/latest/download/MesajYonlendirici.exe).
+2. Çift tıkla. Windows uyarı verirse **Ek bilgi**, sonra **Yine de çalıştır** de. Uyarı, dosyanın ücretli bir imzası olmadığı için çıkar.
+3. Siyah pencerede **1** yazıp Enter'a bas. İlk açılış yarım dakika sürebilir, sonra tarayıcı kendiliğinden açılır.
+
+**Mac ve Linux** (Python 3.11 ya da yenisi gerekir):
 
 ```bash
-pip install -r requirements.txt
-python -m yonlendirici.web      # http://127.0.0.1:5004
+git clone https://github.com/Avdylresuldev/hastane-mesaj-yonlendirici
+cd hastane-mesaj-yonlendirici
+./baslat.sh --demo
 ```
 
-API anahtarı yoksa yerel küçük model çalışır. `ANTHROPIC_API_KEY` tanımlıysa sınıflandırmayı Claude yapar.
+Windows'ta kaynak koddan çalıştırmak istersen `baslat.bat` dosyasına çift tıkla.
+
+## İki dakikalık örnek
+
+1. Ana sayfada en üstte kırmızı çizgili mesaj var: "Babam göğsünde baskı var diyor." Programın acil saydığı söz altı çizili, yanında kimi arayacağın yazıyor.
+2. Alttaki iki mesajın süresi kırmızı. Konuları acil değil, ama 15 dakikadır kimse bakmamış.
+3. Renkli çizgilere tıkla, yalnızca o birimin mesajları kalır.
+4. "Merhaba, bir şey soracaktım" mesajında program emin değil. Birimi sen seç; bir dahaki sefere bundan öğrenir.
+5. Sağ üstten **Hasta formu**nu aç. Yazmadan önce acil durum soruluyor. **Evet** dersen mesaj kutusu hiç açılmaz, 112 çıkar.
+
+![Hasta formu](docs/hasta-formu.png)
+
+## Kendi kurumunda kullan
+
+1. Programı aç, **2** yaz. Kurum adını, kullanıcı adını ve parolanı gir.
+2. **Yönetim** sayfasında her birimin hazır cevabını, aydınlatma metnini ve mesajların kaç gün saklanacağını yaz. Metinleri hukuk birimine onaylat.
+3. Çalışanlara hesap aç. Her çalışan yalnızca kendi biriminin mesajlarını ve acil olabilecekleri görür.
+4. Acil kuralını hekimlerinle, kendi örneklerinizle dene. Sonra hasta formunu aç ve adresini web sitene koy.
+
+WhatsApp ya da başka bir kanal mesajı `POST /api/mesaj` adresine gönderebilir:
+
+```bash
+curl -X POST http://127.0.0.1:5004/api/mesaj -H "Authorization: Bearer ANAHTAR" \
+  -H "Content-Type: application/json" -d '{"metin": "Randevu almak istiyorum", "iletisim": "0532 000 00 00"}'
+```
+
+Mesajları bu bilgisayardaki küçük bir model yönlendirir, hiçbir şey dışarı çıkmaz. Yönetici isterse Claude anahtarı girebilir; o zaman hasta mesajları Anthropic'in sunucularına gider. Numaralar gizlenir, **ad ve şikâyet gizlenmez**. Sağlık verisi özel nitelikli olduğu için önce hukuk birimine sorulmalı.
+
+**Kurumdaki herkes için** bir sunucuya Docker ile kurulur:
+
+```bash
+docker compose up -d
+docker compose logs      # ilk kurulum adresi ve kodu burada yazar
+```
+
+Program yalnızca o makineden açılır. Hastaya açarken önüne https sağlayan nginx ya da Caddy koy, ayarları `.env.example` dosyasında. Parolanı unutursan: `python -m yonlendirici parola KULLANICI`.
 
 ## Nasıl çalışır
 
 ```mermaid
 flowchart LR
-  A[Mesaj] --> B{Acil kapısı}
-  B -- evet --> C[112 uyarısı]
-  B -- hayır --> D[Sınıflandırıcı]
-  D -- emin --> E[İlgili birim]
-  D -- emin değil --> F[Danışma görevlisi]
+  A[Hasta] --> B{Acil bir<br>durum var mı?}
+  B -- evet --> C[112, mesaj<br>yazılamaz]
+  B -- hayır --> D[Mesaj]
+  D --> E{Acil sözler}
+  E -- var --> F[En üste,<br>hastaya 112]
+  E -- yok --> G{Model emin mi?}
+  G -- evet --> H[İlgili birim]
+  G -- hayır --> I[Danışma seçer,<br>program öğrenir]
+  H --> J[15 dakikada bakılmazsa<br>öne çıkar]
 ```
 
-## Tasarım kararları
+| Dosya | Görevi |
+| --- | --- |
+| `acil.py` | Acil sözler. Modelden önce çalışır, model kararını değiştiremez |
+| `siniflandirici.py`, `maskeleme.py` | Birime ayırma: yerel model ya da numaraları gizlenmiş metinle Claude |
+| `akis.py`, `rehber.py` | Mesajın yolu ve çalışanın yapacağı iş |
+| `depo.py`, `vt.py` | Mesajlar, geçmiş, süresi dolanı silme |
+| `hesap.py`, `calistir.py` | Kurulum, giriş, birim yetkileri, başlatma |
 
-- **Acil kapısı modelden önce.** Kural tabanlıdır ve hiçbir model kararını değiştiremez. Fazladan uyarı vermek, birini kaçırmaktan iyidir.
+**Kararlar ve nedenleri**
+
+- **Güvenlik acil kuralına bırakılmadı.** Önce hastaya sorulur, 112 hep ekranda durur, bakılmayan her mesaj öne çıkar.
+- **Hazır cevap.** Hastaya giden metni model yazmaz, uydurma tıbbi bilgi çıkmaz.
 - **Emin değilse insan.** Güven 0,5'in altındaysa mesaj danışmaya gider.
-- **Hazır yanıt.** Hastaya giden metin model tarafından yazılmaz, birime göre sabittir. Uydurma tıbbi bilgi riski kalmaz.
+- **Süresi dolan silinir.** Kapanan mesaj, varsayılan olarak 90 gün sonra geçmişiyle birlikte silinir.
 
 ## Ölçüm
 
 `python degerlendir.py` çıktısı.
 
-**Acil kapısı.** İlk sette 18 acil mesajın 15'i yakalandı; kaçan üçüne göre kalıplar genişletildi. Asıl sınama, düzeltmeden sonra yazılan ikinci set:
+**Acil kuralı.** Her set, kurallar bir öncekine göre düzeltildikten sonra yazıldı. "İlk bakışta" sütunu, kuralların o mesajları hiç görmeden yakaladığıdır:
 
-| Set | Yakalanan | Boş alarm |
-| --- | --- | --- |
-| İlk set (düzeltmeden sonra) | 18/18 | 0/15 |
-| Sonraki set | 10/12 | 0/8 |
+| Set | İlk bakışta | Düzeltmeden sonra | Boş alarm |
+| --- | --- | --- | --- |
+| 1 | 15/18 | 18/18 | 0/15 |
+| 2 | 10/12 | 12/12 | 0/8 |
+| 3 | 1/12 | 12/12 | 0/8 |
+| 4 | 3/12 | 12/12 | 0/8 |
 
-Kaçan iki mesaj: "Kocam yerde yatıyor, cevap vermiyor" ve "merdivenden düştü, kıpırdamıyor". Kalıplar bitmez; gerçek kullanımda kuralın yanına bir model de eklenmeli.
+Gerçek başarıyı ilk sütun gösterir: insanlar aynı şeyi sonsuz farklı biçimde söylüyor, kelime kuralı buna yetişemiyor. Bu ölçümden sonra program acil kuralına güvenmeyecek biçimde yeniden kuruldu.
 
 **Birime ayırma.** 84 mesaj, 6 birim, çapraz doğrulama:
 
@@ -54,16 +113,20 @@ Kaçan iki mesaj: "Kocam yerde yatıyor, cevap vermiyor" ve "merdivenden düşt�
 | Kelime sayma | %58 |
 | Küçük model (TF-IDF ve lojistik regresyon) | %57 |
 
-Küçük model bu kadar az örnekle kelime saymayı geçemiyor. Güven eşiği onu yine de kullanılabilir yapıyor: 0,5 eşiğinde mesajların %31'i otomatik gidiyor ve bunların %82'si doğru. Dil modeline geçmenin gerekçesi bu tablo.
+0,5 eşiğinde mesajların %31'i kendiliğinden gidiyor ve bunların %82'si doğru; kalanı insana soruluyor. **Öğrenme** sayfası bu oranı kendi kurumunun mesajlarında gösterir.
 
 ## Sınırlar
 
-- Mesajların hepsi elle yazıldı, gerçek hasta verisi yok. Ekrandaki örnekler eğitim mesajlarına benzediği için güven oranı yüksek görünüyor.
+- Klinik olarak doğrulanmadı, tıbbi cihaz değildir. Acil çağrı kanalı olarak kullanılamaz.
+- Mesajların hepsi elle yazıldı, gerçek hasta verisi yok.
 - Claude ile doğruluk ölçülmedi. `python degerlendir.py --claude` ile ölçülebilir.
-- Kişisel veri maskeleme bu projede yok, [kvkk-maskeleme](https://github.com/Avdylresuldev/kvkk-maskeleme) ile eklenmeli.
+- Hastane bilgi sistemine ve WhatsApp'a kendisi bağlanmaz. Cevabı kendisi göndermez, çalışan gönderir.
 
-## Test
+## Geliştirme
 
 ```bash
-pip install pytest && pytest
+pip install -r requirements-gelistirme.txt
+pytest
 ```
+
+Yazı tipi: Fira Sans (SIL Open Font License).

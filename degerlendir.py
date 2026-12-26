@@ -5,11 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 
-import numpy as np
-from sklearn.model_selection import StratifiedKFold
-
 from yonlendirici.acil import acil_mi
-from yonlendirici.siniflandirici import VERI, ClaudeSiniflandirici, KelimeSiniflandirici, KucukModel, mesajlar
+from yonlendirici.siniflandirici import VERI, ClaudeSiniflandirici, KelimeSiniflandirici, capraz_dogrula, mesajlar
 
 
 def acil_olc() -> dict[str, tuple[int, int, int, int, list[str]]]:
@@ -18,17 +15,6 @@ def acil_olc() -> dict[str, tuple[int, int, int, int, list[str]]]:
         kacan = [m for m in s["acil"] if not acil_mi(m)]
         bos = sum(acil_mi(m) is not None for m in s["normal"])
         sonuc[ad] = (len(s["acil"]) - len(kacan), len(s["acil"]), bos, len(s["normal"]), kacan)
-    return sonuc
-
-
-def capraz_dogrula(tekrar: int = 3) -> list[tuple[str, float, str]]:
-    """(tahmin, güven, doğru) üçlüleri. Her mesaj, onu görmemiş modelle sınanır."""
-    x, y = (np.array(a) for a in mesajlar())
-    sonuc = []
-    for tohum in range(tekrar):
-        for egitim, sinama in StratifiedKFold(5, shuffle=True, random_state=tohum).split(x, y):
-            model = KucukModel().egit(list(x[egitim]), list(y[egitim]))
-            sonuc += [(*model.tahmin(m), d) for m, d in zip(x[sinama], y[sinama], strict=True)]
     return sonuc
 
 
@@ -49,7 +35,7 @@ if __name__ == "__main__":
 
     x, y = mesajlar()
     yontemler = {"kelime sayma": [(*KelimeSiniflandirici().tahmin(m), d) for m, d in zip(x, y, strict=True)],
-                 "küçük model": capraz_dogrula()}
+                 "küçük model": capraz_dogrula(x, y)}
     if a.claude:
         c = ClaudeSiniflandirici()
         yontemler["Claude"] = [(*c.tahmin(m), d) for m, d in zip(x, y, strict=True)]

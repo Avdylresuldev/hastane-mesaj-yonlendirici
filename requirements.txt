@@ -1,5 +1,6 @@
 flask>=3.0
+waitress>=3.0
 numpy>=1.26
 pydantic>=2.7
 scikit-learn>=1.5
-anthropic>=1.0  # yalnızca gerçek modelle çalıştırırken gerekir
+anthropic>=1.0

@@ -1,0 +1,34 @@
+{% extends "taban.html" %}
+{% block baslik %}Yönetim{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:28px">Yönetim</h1>
+<div class="iki">
+  <section class="sayfa"><h2>Hasta formu {{ 'açık' if form_acik else 'kapalı' }}</h2>
+    {% if form_acik %}<p style="margin:10px 0 14px">Adresi: <a href="{{ url_for('hasta_formu') }}">{{ url_for('hasta_formu', _external=True) }}</a></p>{% if not demo %}<form method="post"><button name="islem" value="form_kapat" class="acik">Formu kapat</button></form>{% endif %}
+    {% else %}<p style="margin:10px 0 14px">Program acil olabilecek mesajı sözlerinden tanımaya çalışır, ama birçoğunu <b>kaçırır</b>. Denemede yeni yazılmış 36 acil mesajın 14'ünü tanıdı. Bu yüzden formu açmadan önce:</p>
+    <form method="post"><label class="kutucuk"><input type="checkbox" name="denendi" required><span>Acil kuralını kendi hekimlerimizle, kendi örneklerimizle denedik.</span></label>
+      <label class="kutucuk" style="margin-top:10px"><input type="checkbox" name="izlenecek" required><span>Form açık olduğu sürece gelen her mesajı {{ BEKLEME }} dakika içinde okuyacak bir çalışan var.</span></label>
+      <button name="islem" value="form_ac" style="margin-top:14px">Hasta formunu aç</button></form>{% endif %}</section>
+  <section class="sayfa"><h2>Kullanıcılar</h2>
+    <table class="tablo" style="margin:8px 0 16px">{% for k in kullanicilar %}<tr><td>{{ k.ad }}<br><span class="kucuk">{{ 'Yönetici' if k.rol == 'yonetici' else 'Çalışan' }}, {{ birimler.get(k.birim, 'bütün birimler') }}</span></td>
+      <td class="sayi">{% if k.id != kullanici.id %}<form method="post" action="{{ url_for('kullanici_kapat', kimlik=k.id) }}"><button class="acik">Hesabı kapat</button></form>{% endif %}</td></tr>{% endfor %}</table>
+    <form method="post" action="{{ url_for('kullanici_ekle') }}" class="alanlar"><label>Yeni kullanıcı adı <input name="ad" required autocomplete="off"></label>
+      <label>İlk parolası, en az {{ en_az_parola }} karakter <input type="password" name="parola" required minlength="{{ en_az_parola }}" autocomplete="new-password"></label>
+      <label>Hangi birimin mesajlarını görsün? <select name="birim"><option value="">Bütün birimler</option>{% for b, ad in birimler.items() %}<option value="{{ b }}">{{ ad }}</option>{% endfor %}</select></label>
+      <label>Yetkisi <select name="rol"><option value="calisan">Çalışan</option><option value="yonetici">Yönetici</option></select></label><button>Kullanıcı ekle</button></form></section>
+  <section class="sayfa"><h2>Hazır cevaplar</h2><p class="kucuk" style="margin:8px 0 12px">Hastaya giden metin budur. Program kendisi cevap yazmaz.</p>
+    <form method="post" class="alanlar">{% for b, metin in yanitlar.items() %}<label>{{ BIRIM[b] }} <textarea name="yanit_{{ b }}" style="min-height:76px">{{ metin }}</textarea></label>{% endfor %}<button>Cevapları kaydet</button></form></section>
+  <div>
+  <section class="sayfa"><h2>Kurum ve saklama</h2>
+    <form method="post" class="alanlar" style="margin-top:12px"><label>Kurumun adı <input name="kurum" required value="{{ kurum }}"></label>
+      <label>Kapanan mesaj kaç gün sonra silinsin? <input type="number" name="saklama" min="1" max="3650" required value="{{ saklama }}"></label>
+      <label>Emin olma sınırı, 0,3 ile 0,95 arası <input type="number" name="esik" step="0.05" min="0.3" max="0.95" required value="{{ esik }}"></label>
+      <label>Hastanın onayladığı aydınlatma metni <textarea name="aydinlatma">{{ aydinlatma }}</textarea></label><p class="kucuk">Bu metni kurumunun hukuk birimine onaylat. {gun} yerine saklama süresi yazılır.</p><button>Kaydet</button></form></section>
+  <section class="sayfa"><h2>Yönlendirme</h2><p style="margin:10px 0">{% if anahtar %}Mesajları Claude yönlendiriyor.{% else %}Mesajları bu bilgisayardaki küçük model yönlendiriyor, hiçbir şey dışarı çıkmıyor.{% endif %}</p>
+    <form method="post"><label>Claude API anahtarı{% if anahtar %}, kayıtlı olan {{ anahtar[-4:] }} ile bitiyor{% endif %} <input type="password" name="anahtar" autocomplete="off" placeholder="{{ 'Boş bırakıp kaydedersen silinir' if anahtar else 'sk-ant-…' }}"></label>
+      <p class="kucuk" style="margin-top:8px"><b>Dikkat:</b> anahtar girersen hasta mesajları Anthropic'in sunucularına gider. TC no, telefon ve e-posta gizlenir, ama ad ve şikâyet gizlenmez. Sağlık verisi özel nitelikli veridir; önce kurumunun hukuk birimine sor.</p><button class="acik" style="margin-top:12px">Kaydet</button></form></section>
+  <section class="sayfa"><h2>Başka kanaldan mesaj alma</h2><p style="margin:10px 0 14px">WhatsApp ya da web siten mesajı <code>{{ url_for('api_mesaj') }}</code> adresine gönderebilir.{% if api_var %} Tanımlı bir anahtar var, yenisi eskisini geçersiz kılar.{% endif %}</p><form method="post"><button name="islem" value="api" class="acik">Yeni API anahtarı üret</button></form></section>
+  <section class="sayfa"><h2>Yedek</h2><p style="margin:10px 0 14px">Yedek dosyasında hasta mesajları vardır. Yalnızca yetkili kişinin ulaşacağı yerde sakla.</p><a class="dugme acik" href="{{ url_for('yedek') }}">Yedeği indir</a></section>
+  </div>
+</div>
+{% endblock %}

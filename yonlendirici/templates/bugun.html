@@ -1,0 +1,16 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block baslik %}Bekleyenler{% endblock %}
+{% block icerik %}
+<div class="acilis" data-yenile><div>
+  {% set acil = isler | map(attribute='m') | selectattr('acil') | selectattr('durum', 'equalto', 'yeni') | list | length %}
+  {% if acil %}<h1>{{ acil }} mesaj acil olabilir</h1><p>Önce onu ara. Toplam {{ toplam }} mesaj bekliyor.</p>
+  {% elif isler %}<h1>{{ isler | length }} mesaj bekliyor</h1><p>En üstteki en önce.</p>
+  {% else %}<h1>Bekleyen mesaj yok</h1><p>Yeni mesaj gelince burada görünür, sayfayı yenilemen gerekmez.</p>{% endif %}</div></div>
+{% if hic_yok and not form_acik and kullanici.rol == 'yonetici' %}
+<div class="sayfa"><h2>Hasta formu kapalı</h2><p style="margin:10px 0 14px;max-width:70ch">Mesaj almaya başlamadan önce acil kuralını hekimlerinizle denemeniz gerekiyor. Formu Yönetim sayfasından açabilirsin.</p><a class="dugme" href="{{ url_for('yonetim') }}">Yönetime git</a></div>
+{% endif %}
+{% if not benim %}<nav class="cizgiler" aria-label="Birimler"><a href="/"{% if not secili %} aria-current="true"{% endif %}>Hepsi<b>{{ toplam }}</b></a>
+  {% for k, ad in BIRIM.items() %}<a class="{{ k }}" href="/?birim={{ k }}"{% if secili == k %} aria-current="true"{% endif %}>{{ ad | replace(' (elle yönlendirilecek)', '') }}<b>{{ sayac[k] }}</b></a>{% endfor %}</nav>{% endif %}
+<div class="isler">{% for i in isler %}{{ p.is(i, acik=loop.first) }}{% endfor %}</div>
+{% endblock %}

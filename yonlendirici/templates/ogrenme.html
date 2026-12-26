@@ -1,0 +1,17 @@
+{% extends "taban.html" %}
+{% block baslik %}Öğrenme{% endblock %}
+{% block icerik %}
+<h1>Program ne kadar isabetli?</h1><p class="kucuk" style="margin:12px 0 24px;font-size:18px;max-width:70ch">Çalışanlar “Doğru birim” dedikçe ya da mesajı başka birime gönderdikçe program kendi kurumunun mesajlarından öğrenir.</p>
+<div class="iki">
+  <div class="sayfa"><h2>Senin mesajlarında</h2><dl class="cubuklar">
+    <dt>Çalışanların baktığı mesaj</dt><dd>{{ karne.bakilan }}</dd>
+    <dt>Programın kendisi yönlendirdiği</dt><dd>{{ karne.otomatik }}</dd>
+    <dt>Bunlarda doğru çıkan</dt><dd>{% if karne.otomatik %}{{ karne.dogru }}, yüzde {{ (100 * karne.dogru / karne.otomatik) | round | int }}{% else %}Henüz ölçülemedi{% endif %}</dd></dl></div>
+  <div class="sayfa"><h2>Kendi kendini sınayınca</h2><dl class="cubuklar">
+    <dt>Bildiği örnek: {{ hazir }} hazır, {{ ogrenilen }} sizden</dt><dd>{{ hazir + ogrenilen }}</dd>
+    <dt>İnsana sormadan yönlendirdiği pay</dt><dd>yüzde {{ (100 * olcum.otomatik) | round | int }}</dd>
+    <dt>Bunlarda doğruluk</dt><dd>yüzde {{ (100 * olcum.dogru) | round | int }}</dd></dl>
+    {% if kullanilan < hazir + ogrenilen %}<form method="post" style="margin-top:18px"><button>{{ hazir + ogrenilen - kullanilan }} yeni örnekten öğren</button></form>{% endif %}</div>
+</div>
+<p class="kucuk">Emin olma sınırı şu an yüzde {{ (esik * 100) | round | int }}. Yönetim sayfasından yükseltirsen daha az mesaj kendiliğinden gider, ama daha isabetli olur.</p>
+{% endblock %}
