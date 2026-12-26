@@ -13,4 +13,5 @@
 {% if not benim %}<nav class="cizgiler" aria-label="Birimler"><a href="/"{% if not secili %} aria-current="true"{% endif %}>Hepsi<b>{{ toplam }}</b></a>
   {% for k, ad in BIRIM.items() %}<a class="{{ k }}" href="/?birim={{ k }}"{% if secili == k %} aria-current="true"{% endif %}>{{ ad | replace(' (elle yönlendirilecek)', '') }}<b>{{ sayac[k] }}</b></a>{% endfor %}</nav>{% endif %}
 <div class="isler">{% for i in isler %}{{ p.is(i, acik=loop.first) }}{% endfor %}</div>
+<form class="sayfa gorus" method="post" action="{{ url_for('gorus') }}" style="margin-top:20px"><b>Program bugün işini kolaylaştırdı mı?</b><span>{% for n in range(1, 6) %}<label><input type="radio" name="puan" value="{{ n }}" required>{{ n }}</label>{% endfor %}</span><input name="metin" maxlength="500" aria-label="Neden?" placeholder="Neden? Yazmak istersen"><button class="acik">Gönder</button></form>
 {% endblock %}

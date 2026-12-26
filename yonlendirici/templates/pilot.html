@@ -1,0 +1,21 @@
+{% extends "taban.html" %}
+{% block baslik %}Pilot{% endblock %}
+{% block icerik %}
+<h1 style="max-width:none">Pilot uygulama</h1><p style="margin-top:12px;font-size:18px;color:var(--soluk)">{{ p.toplam }} mesaj. {{ p.ayar.baslangic.split('-') | reverse | join('.') }} tarihinde başladı, {% if p.kalan > 0 %}bitmesine {{ p.kalan }} gün var{% else %}süresi doldu{% endif %}. {% if demo %}Rakamlar uydurma, gerçek bir hastaneye ait değil.{% endif %}</p>
+{% set sinif = {'Yaygınlaştırılabilir': 'iyi', 'Düzelt ve sürdür': 'dikkat', 'Durdur ve düzelt': 'dur'}.get(p.karar[0], '') %}
+<div class="karar {{ sinif }}"><b>{{ p.karar[0] }}</b>{{ p.karar[1] }}</div>
+<div style="margin-bottom:20px">{% for o in p.olcut %}<div class="olcut {{ 'iyi' if o.tamam else 'kotu' if o.tamam is false }}"><b>{{ o.ad }}</b><span class="deger">{{ o.simdiki }}</span><span>Hedef: {{ o.hedef }}<br><span class="kucuk">{{ o.adet }} kayıttan{% if o.tamam is none %}, sonuç için az{% endif %}</span></span>{% if o.tamam is false %}<p>{{ o.aciklama }}</p>{% endif %}</div>{% endfor %}</div>
+<div class="iki"><div class="sayfa"><h2>Hasta kaç dakika bekledi?</h2>
+  {% set en = [p.gunler | map(attribute=1) | max if p.gunler else 1, BEKLEME * 1.3] | max %}
+  <div class="sutunlar" role="img" aria-label="Günlere göre ortanca bekleme süresi">{% for g, d, n in p.gunler %}<i{% if d > BEKLEME %} class="gec"{% endif %} style="height:{{ 100 * d / en }}%" title="{{ g }}: {{ d | round | int }} dakika, {{ n }} mesaj"></i>{% endfor %}<div class="sinir" style="bottom:{{ 100 * BEKLEME / en }}%"><span>{{ BEKLEME }} dakika</span></div></div>
+  <p class="kucuk">Her sütun bir gün, o günün ortanca bekleme süresi. Son {{ p.gunler | length }} gün. Programın emin olamayıp insana sorduğu mesaj: {{ p.insan }}.</p></div>
+  <div class="sayfa"><h2>Çalışanlar ne diyor?</h2><ul class="defter" style="margin-top:10px">{% for g in p.gorusler %}<li><b>{{ g.kim }}, {{ g.puan }}/5</b><br>{{ g.metin }}</li>{% else %}<li>Henüz görüş yok. Bekleyenler sayfasının altından verilir.</li>{% endfor %}</ul></div></div>
+<div class="iki"><div class="sayfa"><h2>İlerleme defteri</h2>
+  <form method="post" class="yazma" style="display:flex;gap:10px;margin:14px 0;flex-wrap:wrap"><select name="tur" style="width:auto;margin:0" aria-label="Notun türü">{% for k, ad in TUR.items() %}<option value="{{ k }}">{{ ad }}</option>{% endfor %}</select><input name="metin" required maxlength="500" aria-label="Not" placeholder="Bugün ne oldu, neye karar verildi?" style="flex:1 1 240px;width:auto;margin:0"><button class="acik">Ekle</button></form>
+  <ul class="defter">{% for n in p.notlar %}<li><b>{{ TUR[n.tur] }}</b>, <span class="kucuk">{{ n.zaman[:10].split('-') | reverse | join('.') }}, {{ n.kim }}</span><br>{{ n.metin }}</li>{% endfor %}</ul></div>
+  <form method="post" class="sayfa yazma" style="display:grid;gap:12px"><h2>Hedefler</h2>
+    <label>Başlangıç <input type="date" name="baslangic" required value="{{ p.ayar.baslangic }}"></label><label>Kaç gün sürecek? <input type="number" name="gun" min="1" required value="{{ p.ayar.gun }}"></label>
+    <label>{{ BEKLEME }} dakikada ele alınan, en az yüzde <input type="number" name="zamaninda" min="1" max="100" required value="{{ p.ayar.zamaninda }}"></label><label>Acile ilk bakış, en çok dakika <input type="number" name="acil_dakika" min="1" required value="{{ p.ayar.acil_dakika }}"></label>
+    <label>Doğru birim, en az yüzde <input type="number" name="dogru" min="1" max="100" required value="{{ p.ayar.dogru }}"></label><label>Çalışan görüşü, en az puan <input type="number" name="gorus" min="1" max="5" required value="{{ p.ayar.gorus }}"></label><button class="acik">Kaydet</button></form></div>
+<p class="kucuk">{{ EN_AZ }} kayıttan az veriyle sonuç söylenmez. Bu sayfayı yönetime vermek için Ctrl ve P ile yazdır.</p>
+{% endblock %}

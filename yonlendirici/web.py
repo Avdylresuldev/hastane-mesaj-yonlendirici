@@ -14,6 +14,7 @@ from typing import Any
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException, NotFound
 
+from . import pilot
 from .acil import UYARI
 from .akis import Karar, yonlendir
 from .depo import BEKLEME, DURUM_ADI, Depo, DepoHatasi
@@ -45,15 +46,22 @@ def uygulama(klasor: Path, kurulum_kodu: str = "", demo: bool = False, sinifland
     app = Flask(__name__)
     vt = Vt(klasor / "mesaj.db", "")
     depo = Depo(vt)
-    giris_kur(app, vt, klasor, kurulum_kodu, demo, acik=("hasta_formu", "api_mesaj"),
+    vt.db.executescript(pilot.SEMA)
+    giris_kur(app, vt, klasor, kurulum_kodu, demo, acik=("hasta_formu", "api_mesaj", "api_fhir"),
               birimler={k: v for k, v in BIRIM_ADI.items() if k != "belirsiz"})
     durum: dict[str, Any] = {"temizlik": 0.0}
     istekler: dict[str, list[float]] = defaultdict(list)
 
+    def ornekler() -> tuple[list[str], list[str], int]:
+        """Hazır örnekler ve çalışanların doğruladıkları. Aynı yazı iki kez girerse ölçüm olduğundan iyi çıkar."""
+        x, y = mesajlar()
+        yeni = {m: b for m, b in zip(*depo.ogrenilen(), strict=True) if m not in set(x)}
+        return [*x, *yeni], [*y, *yeni.values()], len(yeni)
+
     def egit() -> None:
-        (x, y), (x2, y2) = mesajlar(), depo.ogrenilen()
-        durum["model"] = KucukModel().egit(x + x2, y + y2)
-        durum["ornek_sayisi"] = len(x) + len(x2)
+        x, y, _ = ornekler()
+        durum["model"] = KucukModel().egit(x, y)
+        durum["ornek_sayisi"] = len(x)
 
     egit()
 
@@ -82,6 +90,7 @@ def uygulama(klasor: Path, kurulum_kodu: str = "", demo: bool = False, sinifland
         for dakika, ad, iletisim, metin in ORNEK:
             zaman = (datetime.now() - timedelta(minutes=dakika)).isoformat(timespec="seconds")
             depo.ekle(metin, yonlendir(metin, yonlendirici(), esik()), "form", ad, iletisim, zaman)
+        pilot.demo_doldur(depo)
 
     app.jinja_env.globals.update(BIRIM=BIRIM_ADI, DURUM=DURUM_ADI, BEKLEME=BEKLEME, sure=sure, isaretli=isaretli,
                                  UYARI=UYARI)
@@ -150,13 +159,24 @@ def uygulama(klasor: Path, kurulum_kodu: str = "", demo: bool = False, sinifland
         _, k = al(metin, "form", f.get("ad", ""), f.get("iletisim", ""))
         return render_template("yaz.html", adim=3, yanit=k.yanit if k.acil else depo.yanit(k.birim), acil=bool(k.acil))
 
-    @app.post("/api/mesaj")
-    def api_mesaj() -> Any:
-        """WhatsApp, web sitesi gibi başka bir kanal mesajı buraya gönderir."""
+    def api_kapisi() -> None:
         verilen = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
         ozet = vt.ayar("api_anahtari_ozeti")
         if not ozet or not secrets.compare_digest(hashlib.sha256(verilen.encode()).hexdigest(), ozet):
             abort(401, "API anahtarı yanlış ya da tanımlı değil")
+
+    @app.get("/api/fhir/Communication")
+    def api_fhir() -> Any:
+        """Hastane bilgi sistemi bekleyen mesajları HL7 FHIR R4 biçiminde buradan okur."""
+        api_kapisi()
+        kayitlar = [pilot.fhir(m, BIRIM_ADI.get(m["birim"], "")) for m in depo.listele()]
+        return {"resourceType": "Bundle", "type": "searchset", "total": len(kayitlar),
+                "entry": [{"resource": k} for k in kayitlar]}, 200, {"Content-Type": "application/fhir+json"}
+
+    @app.post("/api/mesaj")
+    def api_mesaj() -> Any:
+        """WhatsApp, web sitesi gibi başka bir kanal mesajı buraya gönderir."""
+        api_kapisi()
         v = request.get_json(silent=True) or {}
         metin = str(v.get("metin", "")).strip()[:2000]
         if not metin:
@@ -197,6 +217,29 @@ def uygulama(klasor: Path, kurulum_kodu: str = "", demo: bool = False, sinifland
             depo.durum(kimlik, islem, g.kullanici["ad"])
         return redirect("/")
 
+    @app.post("/gorus")
+    def gorus() -> Any:
+        pilot.gorus_ver(depo, g.kullanici["ad"], request.form.get("puan", ""), request.form.get("metin", ""))
+        flash("Görüşün kaydedildi. Günde bir kez sayılır, istersen değiştirebilirsin.", "iyi")
+        return redirect("/")
+
+    @app.get("/egitim")
+    def egitim() -> str:
+        return render_template("egitim.html")
+
+    @app.route("/pilot", methods=["GET", "POST"])
+    @yonetici_ister
+    def pilot_sayfasi() -> Any:
+        if request.method == "POST":
+            f = request.form
+            if "baslangic" in f:
+                pilot.ayar_yaz(depo, f)
+                flash("Hedefler kaydedildi.", "iyi")
+            else:
+                pilot.not_ekle(depo, f.get("tur", ""), f.get("metin", ""), g.kullanici["ad"])
+            return redirect(url_for("pilot_sayfasi"))
+        return render_template("pilot.html", p=pilot.durum(depo), TUR=pilot.NOT_TURU, EN_AZ=pilot.EN_AZ)
+
     @app.route("/ogrenme", methods=["GET", "POST"])
     @yonetici_ister
     def ogrenme() -> Any:
@@ -204,9 +247,9 @@ def uygulama(klasor: Path, kurulum_kodu: str = "", demo: bool = False, sinifland
             egit()
             flash("Program doğrulanan mesajlardan yeniden öğrendi.", "iyi")
             return redirect(url_for("ogrenme"))
-        (x, y), (x2, y2) = mesajlar(), depo.ogrenilen()
-        return render_template("ogrenme.html", karne=depo.karne(), hazir=len(x), ogrenilen=len(x2),
-                               kullanilan=durum["ornek_sayisi"], olcum=capraz_olc(x + x2, y + y2, esik()), esik=esik())
+        x, y, yeni = ornekler()
+        return render_template("ogrenme.html", karne=depo.karne(), hazir=len(x) - yeni, ogrenilen=yeni,
+                               kullanilan=durum["ornek_sayisi"], olcum=capraz_olc(x, y, esik()), esik=esik())
 
     @app.route("/yonetim", methods=["GET", "POST"])
     @yonetici_ister

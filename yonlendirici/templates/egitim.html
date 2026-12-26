@@ -1,0 +1,15 @@
+{% extends "taban.html" %}
+{% block baslik %}Eğitim{% endblock %}
+{% block icerik %}
+<h1 style="max-width:none">Beş dakikada öğren</h1><p style="margin:12px 0 26px;font-size:18px;color:var(--soluk)">Yeni başlayan çalışan için. Yazdırıp masaya da konabilir.</p>
+<ol class="kural"><li><b>En üsttekinden başla.</b>Kırmızı çizgili mesaj acil olabilir. Yazmakla uğraşma, telefonla ara.</li>
+  <li><b>Her mesajı baştan sona oku.</b>Program acil mesajların bir kısmını kaçırır. Kırmızı çizgi yok diye acil değil sanma.</li>
+  <li><b>Ele aldım düğmesine bas.</b>Basmazsan {{ BEKLEME }} dakika sonra mesaj herkesin önüne çıkar.</li>
+  <li><b>Birim yanlışsa doğrusunu seç.</b>Program bir dahaki sefere bundan öğrenir.</li>
+  <li><b>Tıbbi öneri verme, sonucu yorumlama.</b>Hazır cevabı kullan, tıbbi soruyu hekime ilet.</li></ol>
+<h2 style="margin:32px 0 14px">Kendini dene</h2>
+<details class="soru-kart"><summary>Mesajda “iki gündür ateşi düşmüyor, bebeğim halsiz” yazıyor, çizgisi kırmızı değil. Ne yaparsın?</summary><p>Hemen ararsın. Program acil sözleri tanımaya çalışır ama kaçırabilir, son karar okuyandadır.</p></details>
+<details class="soru-kart"><summary>Hasta “tahlilimde değer yüksek çıkmış, kötü mü?” diye sordu. Ne yazarsın?</summary><p>Yorum yapmazsın. Hazır cevabı gönderir, soruyu hekime iletirsin.</p></details>
+<details class="soru-kart"><summary>Fatura sorusu sana değil, randevuya gelmiş. Ne yaparsın?</summary><p>Birim listesinden Faturalama'yı seçip gönderirsin. Mesajı kapatmazsın.</p></details>
+<details class="soru-kart"><summary>Hasta telefonda başkasının raporunu istiyor. Verir misin?</summary><p>Vermezsin. Belge yalnızca kimlik kontrolüyle teslim edilir.</p></details>
+{% endblock %}

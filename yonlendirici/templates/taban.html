@@ -13,7 +13,7 @@
   <a class="ad" href="/">Mesaj Yönlendirici</a>
   {% if kullanici %}
   <nav aria-label="Ana menü">
-    {% for sayfa, ad, icinde in [('bugun_sayfasi', 'Bekleyenler', ('mesaj',)), ('kapananlar', 'Kapananlar', ())] + ([('ogrenme', 'Öğrenme', ())] if kullanici.rol == 'yonetici' else []) %}
+    {% for sayfa, ad, icinde in [('bugun_sayfasi', 'Bekleyenler', ('mesaj',)), ('kapananlar', 'Kapananlar', ()), ('egitim', 'Eğitim', ())] + ([('pilot_sayfasi', 'Pilot', ()), ('ogrenme', 'Öğrenme', ())] if kullanici.rol == 'yonetici' else []) %}
     <a href="{{ url_for(sayfa) }}"{% if request.endpoint == sayfa or request.endpoint in icinde %} aria-current="page"{% endif %}>{{ ad }}</a>
     {% endfor %}
   </nav>

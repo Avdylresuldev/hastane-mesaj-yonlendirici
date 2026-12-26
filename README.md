@@ -1,8 +1,8 @@
 # Mesaj Yönlendirici
 
-Hastaneye yazılan mesajı ilgili birime ayırır. **Acil olabileceği en üste koyar, çalışana ne yapacağını söyler, kimsenin bakmadığı mesajı öne çıkarır.** Tıbbi öneri vermez, hastaya giden cevabı model yazmaz.
+Hastaneye yazılan mesajı ilgili birime ayırır. **Acil olabileceği en üste koyar, çalışana ne yapacağını söyler, kimsenin bakmadığı mesajı öne çıkarır.** Pilot uygulamanın işe yarayıp yaramadığını da ölçer. Tıbbi öneri vermez, hastaya giden cevabı model yazmaz.
 
-*Routes patient messages to the right hospital unit, puts possible emergencies first and tells staff what to do next. Patients are asked about emergencies before they can write. It never gives medical advice. Runs on the hospital's own computer.*
+*Routes patient messages to the right hospital unit, puts possible emergencies first and tells staff what to do next. Patients are asked about emergencies before they can write. It tracks the pilot against its targets and exports to HL7 FHIR. It never gives medical advice. Runs on the hospital's own computer.*
 
 ![Bekleyen mesajlar](docs/bekleyenler.png)
 
@@ -34,7 +34,11 @@ Windows'ta kaynak koddan çalıştırmak istersen `baslat.bat` dosyasına çift 
 4. "Merhaba, bir şey soracaktım" mesajında program emin değil. Birimi sen seç; bir dahaki sefere bundan öğrenir.
 5. Sağ üstten **Hasta formu**nu aç. Yazmadan önce acil durum soruluyor. **Evet** dersen mesaj kutusu hiç açılmaz, 112 çıkar.
 
-![Hasta formu](docs/hasta-formu.png)
+6. **Pilot** sayfasını aç. Dört hedeften üçü tutmuş, biri tutmamış. Program "Düzelt ve sürdür" diyor. Rakamlar uydurmadır.
+
+| Pilot takibi | Hasta formu |
+| --- | --- |
+| ![Pilot](docs/pilot.png) | ![Hasta formu](docs/hasta-formu.png) |
 
 ## Kendi kurumunda kullan
 
@@ -43,12 +47,16 @@ Windows'ta kaynak koddan çalıştırmak istersen `baslat.bat` dosyasına çift 
 3. Çalışanlara hesap aç. Her çalışan yalnızca kendi biriminin mesajlarını ve acil olabilecekleri görür.
 4. Acil kuralını hekimlerinle, kendi örneklerinizle dene. Sonra hasta formunu aç ve adresini web sitene koy.
 
+5. **Eğitim** sayfasını yeni çalışana okut, sonra **Pilot** sayfasında hedeflerini yaz ve her hafta bak.
+
 WhatsApp ya da başka bir kanal mesajı `POST /api/mesaj` adresine gönderebilir:
 
 ```bash
 curl -X POST http://127.0.0.1:5004/api/mesaj -H "Authorization: Bearer ANAHTAR" \
   -H "Content-Type: application/json" -d '{"metin": "Randevu almak istiyorum", "iletisim": "0532 000 00 00"}'
 ```
+
+Hastane bilgi sistemi bekleyen mesajları HL7 FHIR R4 `Communication` biçiminde `GET /api/fhir/Communication` adresinden okur, aynı anahtarla. Hasta kimliği eşleştirilmez, mesajda yazan ad gider.
 
 Mesajları bu bilgisayardaki küçük bir model yönlendirir, hiçbir şey dışarı çıkmaz. Yönetici isterse Claude anahtarı girebilir; o zaman hasta mesajları Anthropic'in sunucularına gider. Numaralar gizlenir, **ad ve şikâyet gizlenmez**. Sağlık verisi özel nitelikli olduğu için önce hukuk birimine sorulmalı.
 
@@ -81,6 +89,7 @@ flowchart LR
 | `acil.py` | Acil sözler. Modelden önce çalışır, model kararını değiştiremez |
 | `siniflandirici.py`, `maskeleme.py` | Birime ayırma: yerel model ya da numaraları gizlenmiş metinle Claude |
 | `akis.py`, `rehber.py` | Mesajın yolu ve çalışanın yapacağı iş |
+| `pilot.py` | Hedefler, ölçüm, karar önerisi, çalışan görüşü, FHIR çıktısı |
 | `depo.py`, `vt.py` | Mesajlar, geçmiş, süresi dolanı silme |
 | `hesap.py`, `calistir.py` | Kurulum, giriş, birim yetkileri, başlatma |
 
@@ -89,6 +98,8 @@ flowchart LR
 - **Güvenlik acil kuralına bırakılmadı.** Önce hastaya sorulur, 112 hep ekranda durur, bakılmayan her mesaj öne çıkar.
 - **Hazır cevap.** Hastaya giden metni model yazmaz, uydurma tıbbi bilgi çıkmaz.
 - **Emin değilse insan.** Güven 0,5'in altındaysa mesaj danışmaya gider.
+- **Pilotu acil belirler.** Acil olabilecek mesaja geç bakılıyorsa diğer sonuçlar ne olursa olsun "Durdur ve düzelt" çıkar.
+- **Az kayıtla sonuç söylenmez.** Yirmi mesajdan azıyla yüzde vermek yanıltır.
 - **Süresi dolan silinir.** Kapanan mesaj, varsayılan olarak 90 gün sonra geçmişiyle birlikte silinir.
 
 ## Ölçüm
@@ -120,6 +131,8 @@ Gerçek başarıyı ilk sütun gösterir: insanlar aynı şeyi sonsuz farklı bi
 - Klinik olarak doğrulanmadı, tıbbi cihaz değildir. Acil çağrı kanalı olarak kullanılamaz.
 - Mesajların hepsi elle yazıldı, gerçek hasta verisi yok.
 - Claude ile doğruluk ölçülmedi. `python degerlendir.py --claude` ile ölçülebilir.
+- FHIR çıktısı gerçek bir hastane bilgi sistemiyle denenmedi.
+- Demodaki pilot rakamları ve görüşler uydurma.
 - Hastane bilgi sistemine ve WhatsApp'a kendisi bağlanmaz. Cevabı kendisi göndermez, çalışan gönderir.
 
 ## Geliştirme
