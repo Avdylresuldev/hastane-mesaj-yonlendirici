@@ -1,5 +1,9 @@
 # Mesaj Yönlendirici
 
+https://github.com/user-attachments/assets/c15f319a-6952-4ec1-8df8-7c02ce4e757a
+
+Bir buçuk dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/hastane-mesaj-yonlendirici/raw/main/docs/tanitim.mp4).
+
 Hastaneye yazılan mesajı ilgili birime ayırır. **Acil olabileceği en üste koyar, çalışana ne yapacağını söyler, kimsenin bakmadığı mesajı öne çıkarır.** Pilot uygulamanın işe yarayıp yaramadığını da ölçer. Tıbbi öneri vermez, hastaya giden cevabı model yazmaz.
 
 *Routes patient messages to the right hospital unit, puts possible emergencies first and tells staff what to do next. Patients are asked about emergencies before they can write. It tracks the pilot against its targets and exports to HL7 FHIR. It never gives medical advice. Runs on the hospital's own computer.*
