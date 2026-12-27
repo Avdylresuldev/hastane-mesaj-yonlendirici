@@ -1,6 +1,6 @@
 # Mesaj Yönlendirici
 
-https://github.com/user-attachments/assets/c15f319a-6952-4ec1-8df8-7c02ce4e757a
+https://github.com/user-attachments/assets/de35b8b5-1c0e-416c-b9fe-5f17ac9253ac
 
 Bir buçuk dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/hastane-mesaj-yonlendirici/raw/main/docs/tanitim.mp4).
 
